@@ -85,3 +85,9 @@ There are 4 remove conditions. **Note that** as long as a chosen torrent satisfi
 
 #### Delete data
 Determine whether to delete data at the same time. If this field isn't specificed, the default value is false.
+
+### The Last Step...
+Remember to check your configuration file and make sure it works as you think. Use the following command line to see the torrents that will be removed (but not really remove them).
+```bash
+    python3 main.py --view
+```
