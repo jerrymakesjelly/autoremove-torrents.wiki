@@ -1,7 +1,7 @@
 ﻿# Auto Remove Torrents Wiki
 
 ## Catalog
-* How to make a configuration file
+* [How to make a configuration file](#how-to-make-a-configuration-file)
 
 ## How to make a configuration file
 
