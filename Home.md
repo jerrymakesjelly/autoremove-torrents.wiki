@@ -26,14 +26,14 @@ my_task:                       # Part 1: Task Name
       # Part III: Remove Condition
       ratio: 1
       seeding_time: 1209600
-      delete_data: true
     strategy2:
       all_categories: true
       excluded_categories:
         - IPT
       seeding_time: 259200
-      delete_data: true
     # Add more strategies here...
+  # Part 4: Decide whether to remove and delete data (optional)
+  delete_data: true
 
 # Add more tasks here...
 ```
@@ -83,7 +83,7 @@ There are 4 remove conditions. **Note that** as long as a chosen torrent satisfi
     | remove-big-seeds   | Try to remove large seeds. |
     | remove-small-seeds | Try to remove small seeds. |
 
-#### Delete data
+### Part 4: Delete data
 Determine whether to delete data at the same time. If this field isn't specificed, the default value is false.
 
 ### The Last Step...
