@@ -2,6 +2,7 @@
 
 ## Catalog
 * [How to make a configuration file](#how-to-make-a-configuration-file)
+* [Uninstall](#uninstall)
 
 ## How to make a configuration file
 
@@ -91,3 +92,36 @@ Remember to check your configuration file and make sure it works as you think. U
 ```bash
     python3 main.py --view
 ```
+
+## Uninstall
+
+If your autoremove-torrents was installed via pip, you can simply uninstall it using:
+```bash
+    pip uninstall autoremove-torrents
+```
+
+However, if it was installed by *setup.py*, you need to remove all the files manually.
+
+### Step1
+```bash
+    cd autoremove-torrents
+```
+
+### Step2
+
+Reinstall the program and record a list of installed files:
+```bash
+    python3 setup.py install --record files.txt
+```
+
+### Step3
+Use *xargs* to remove each file:
+```bash
+    cat files.txt | xargs rm -rf
+```
+
+Or if you're running Windows, use Powershell::
+```powershell
+    Get-Content files.txt | ForEach-Object {Remove-Item $_ -Recurse -Force}
+```
+Reference: [https://stackoverflow.com/questions/1550226/python-setup-py-uninstall](https://stackoverflow.com/questions/1550226/python-setup-py-uninstall)
