@@ -95,10 +95,11 @@ Remember to check your configuration file and make sure it works as you think. U
 
 ## Uninstall
 
-If your autoremove-torrents was installed via pip, you can simply uninstall it using:
+If your autoremove-torrents was installed via pip, you can simply uninstall it using pip:
 ```bash
     pip uninstall autoremove-torrents
 ```
+
 
 However, if it was installed by *setup.py*, you need to remove all the files manually.
 
