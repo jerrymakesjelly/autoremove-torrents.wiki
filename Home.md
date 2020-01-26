@@ -1,4 +1,7 @@
-﻿# Auto Remove Torrents Wiki
+# Auto Remove Torrents Wiki
+
+## Current Version
+1.4.9
 
 ## Catalog
 * [How to make a configuration file](#how-to-make-a-configuration-file)
@@ -58,14 +61,39 @@ This part contains strategy blocks. Each strategy block can be divided into 3 pa
 Just name your strategy like the task name.
 
 #### Part II: Filters
-This strategy is available only for the torrents you chosen. There are 6 filters available.
-* *all_trackers*/*all_categories*: Choose all the trackers/categories.
-* *categories*: Choose those torrents whose category is in the list.
-* *excluded_categories*: Don't choose these torrents whose category is in the list.
-* *trackers*: Choose those torrents whose tracker is in the list.
-* *excluded_trackers*: Don't choose these torrents whose tracker is in the list.
+This strategy is available only for the torrents you chosen. There are 9 filters available.
+* *all_trackers*/*all_categories*/*all_status*: Choose all the trackers/categories/status.
+* *categories*: Choose torrents in these categories.
+* *excluded_categories*: Don't choose torrents in these categories.
+* *trackers*: Choose torrents in these trackers.
+* *excluded_trackers*: Don't choose torrents in these trackers.
+* *status*: Choose torrents in these status. Available status is as follows:
 
-The result of each filter is a set of torrents. **Note that** if the *categories* and the *trackers* filter are both specificed, the script will take the intersection of the two sets, and subtracts set *excluded_categories* and set *excluded_trackers*.
+  | Status | Remarks |
+  | ---- | ---- |
+  | Downloading | - |
+  | Uploading | - |
+  | Checking | - |
+  | Queued | - |
+  | Paused | Transmission doesn't have this status. |
+  | Stopped | qBittorrent doesn't have this status. |
+  | StalledUpload | μTorrent doesn't have this status. |
+  | StalledDownload | μTorrent doesn't have this status. |
+
+* *excluded_status*: Don't choose these torrents in these status. Available status is shown in the table above.
+
+The result of each filter is a set of torrents. **Note that** when two or three of *categories*, *trackers* and *status* filter are specificed, the program will take the intersection of the sets, and subtracts set *excluded_categories*, *excluded_trackers* and *excluded_status*.
+
+**Notice**:
+1. Don't write sockets in `trackers`. The `trackers` field only needs hostname, for example, just fill `tracker.site1.com` for `https://tracker.site1.com`.
+2. In `1.4.4` and later version, if there's only one item in `categories`, `trackers` or `status`, it's not necessary to use list structure. A single-line text is enough, for example:
+```YAML
+categories: cata1
+```
+```YAML
+status: uploading
+```
+3. The `StalledUp` and `StalledDown` is the new status in version `1.4.5`. In this program, `Uploading` inlcudes the torrents in `StalledUpload` status, and `Downloading` includes the torrents in `StalledDownload` status.
 
 #### Part III: Remove Condition
 There are 4 remove conditions. **Note that** as long as a chosen torrent satisfies one of these conditions, it will be removed.
@@ -84,6 +112,94 @@ There are 4 remove conditions. **Note that** as long as a chosen torrent satisfi
     | remove-big-seeds   | Try to remove large seeds. |
     | remove-small-seeds | Try to remove small seeds. |
 
+   * `maximum_number`: Set the maximum number of torrents. When the number of chosen torrents is exceed the maximum number, some of the torrents will be deleted, just like the condition `seed_size`. The following two properties must be specified:
+       - `limit`: Maximum number limitation
+       - `action`: Determine which torrents will be removed. The values and its meanings are in the table above.
+
+   * `free_space`: Check the free space on disk is enough or not. When the free space is not enough, some of the chosen torrents will be deleted, just like the condition `seed_size`. The following three properties should be specified:
+       - `min`: Minimum free space, in `GiB`. When the free space of the specified directory is less than this value, the removing strategy will be trigger.
+       - `path`: Directory that needs to be monitored
+       - `action`: Removing strategy, which determines which torrents will be removed. The values and its meanings are in the table above.
+
+   Here is an example. It removes the torrents which ratio is greater than 1 or seeding time is more than 1209600 seconds:
+
+   ```YAML
+   ratio: 1
+   seeding_time: 1209600
+   ```
+
+   Here is another example. It removes the torrents which seeding time is greater than 259200 seconds:
+
+   ```YAML
+   seeding_time: 259200
+   ```
+
+   Here is another another example. When the free space in directory `/home/myserver/downloads` is less than 10GiB, the program will try to remove the big torrents:
+
+   ```YAML
+   free_space:
+     min: 10
+     path: /home/myserver/downloads
+     action: remove-big-seeds
+   ```
+
+2. Use the `remove` keyword. The `remove` keyword is a new keyword in version 1.4.0, which supports the complex removing condition. The `remove` keyword is followed by an expression, which consists of the following syntax:
+
+   1. `<Parameter> <Comparison Operator> <Value>`
+
+      `Parameter`: Available parameters are as follows, and they are case-insensitive. More parameters will be added to the program later.
+
+      | Parameter       | Unit | Description                                 |
+      | ------------ | ---- | ------------------------------------ |
+      | `ratio`       | -    | Ratio                                |
+      | `create_time` | Second   | The elapsed time since the torrent was added to the client |
+      | `seeding_time` | Second   | Seeding time                            |
+
+      `Comparison Operator`：Available parameters are as follows. This program doesn't provide the `equal` sign, because the status data of the torrents change quickly, and usually it's meaningless to set a specific value.
+
+      | Comparison Operator | Description |
+      | ---------- | ---- |
+      | `<`        | Less Than |
+      | `>`        | Greater Than |
+
+      `Value`：Specify a numeric value. Supports integers and floats.
+
+      This syntax selects the eligible torrents directly, and removes them directly or works with the following compound expressions. Here is an example, it removes the torrents which seeding time is greater than 259200 seconds:
+
+      ```YAML
+      remove: seeding_time > 259200
+      ```
+
+   2. `<Expression 1> and <Expression 2>`
+
+      `<Expression 1> or <Expression 2>`
+
+      This syntax is a compound expression.
+
+      * `and`: Select torrents that meet both the `Expression 1` and `Expression 2` (intersection).
+      * `or`: Select torrents that meet one or both of the `Expression 1` and `Expression 2` (Union).
+
+      Here is an example. It removes the torrents which ratio is greater than 2 **and** seeding time is more than 60000 seconds:
+
+      ```YAML
+      remove: ratio > 2 and seeding_time > 60000
+      ```
+
+      Here is another example. It removes the torrents which ratio is less than 1 **or** seeding time is more than 60000:
+
+      ```YAML
+      remove: ratio < 1 or seeding_time > 60000
+      ```
+
+   3. `(<Expression>)`
+
+      When an expression is enclosed in parentheses, it is still an expression. Using parentheses can change the priority. And you can use multiple parentheses for nesting.
+
+      Here is an example. It removes torrents which seeding time is more than 60000 seconds, **or** those torrents which ratio is greater than 3 **and** added time is more than 1400000 seconds:
+
+      ```YAML
+      remove: seeding_time > 60000 or (ratio > 3 and create_time > 1400000)
+      ```
 ### Part 4: Delete data
 Determine whether to delete data at the same time. If this field isn't specificed, the default value is false.
 
