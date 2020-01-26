@@ -99,28 +99,28 @@ status: uploading
 There are 2 ways to set removing condition.
 1. Use removing condition keyword directly. There are 6 remove conditions. **Note that** as long as a chosen torrent satisfies one of these conditions, it will be removed.
 
-* *ratio*: Maximum ratio.
-* *create_time*: The maximum time elapsed since the torrent was added to the client, in seconds. When a torrent reaches the limit, it will be removed (no matter what state it is).
-* *seeding_time*: Maximum seeding time of a torrent.
-* *seed_size*: Calculate the total size of the torrents you chosen. If the total size exceeds the limit, some of the torrents will be removed. The following two properties must be specificed.
-  - *limit*: Limit of the total size, in GiB.
-  - *action*: Determine which torrents will be removed. Can be the following values:
+   * *ratio*: Maximum ratio.
+   * *create_time*: The maximum time elapsed since the torrent was added to the client, in seconds. When a torrent reaches the limit, it will be removed (no matter what state it is).
+   * *seeding_time*: Maximum seeding time of a torrent.
+   * *seed_size*: Calculate the total size of the torrents you chosen. If the total size exceeds the limit, some of the torrents will be removed. The following two properties must be specificed.
+     - *limit*: Limit of the total size, in GiB.
+     - *action*: Determine which torrents will be removed. Can be the following values:
 
-    | Value              | Description                |
-    | ------------------ | ------------------------   |
-    | remove-old-seeds   | Try to remove old seeds.   |
-    | remove-new-seeds   | Try to remove new seeds.   |
-    | remove-big-seeds   | Try to remove large seeds. |
-    | remove-small-seeds | Try to remove small seeds. |
+       | Value              | Description                |
+       | ------------------ | ------------------------   |
+       | remove-old-seeds   | Try to remove old seeds.   |
+       | remove-new-seeds   | Try to remove new seeds.   |
+       | remove-big-seeds   | Try to remove large seeds. |
+       | remove-small-seeds | Try to remove small seeds. |
 
-* `maximum_number`: Set the maximum number of torrents. When the number of chosen torrents is exceed the maximum number, some of the torrents will be deleted, just like the condition `seed_size`. The following two properties must be specified:
-  - `limit`: Maximum number limitation
-  - `action`: Determine which torrents will be removed. The values and its meanings are in the table above.
+   * `maximum_number`: Set the maximum number of torrents. When the number of chosen torrents is exceed the maximum number, some of the torrents will be deleted, just like the condition `seed_size`. The following two properties must be specified:
+     - `limit`: Maximum number limitation
+     - `action`: Determine which torrents will be removed. The values and its meanings are in the table above.
 
-* `free_space`: Check the free space on disk is enough or not. When the free space is not enough, some of the chosen torrents will be deleted, just like the condition `seed_size`. The following three properties should be specified:
-  - `min`: Minimum free space, in `GiB`. When the free space of the specified directory is less than this value, the removing strategy will be trigger.
-  - `path`: Directory that needs to be monitored
-  - `action`: Removing strategy, which determines which torrents will be removed. The values and its meanings are in the table above.
+   * `free_space`: Check the free space on disk is enough or not. When the free space is not enough, some of the chosen torrents will be deleted, just like the condition `seed_size`. The following three properties should be specified:
+     - `min`: Minimum free space, in `GiB`. When the free space of the specified directory is less than this value, the removing strategy will be trigger.
+     - `path`: Directory that needs to be monitored
+     - `action`: Removing strategy, which determines which torrents will be removed. The values and its meanings are in the table above.
 
    Here is an example. It removes the torrents which ratio is greater than 1 or seeding time is more than 1209600 seconds:
 
